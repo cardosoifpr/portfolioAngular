@@ -781,7 +781,19 @@ cd api-node
 node server.js
 ```
 
+### Aula 28: rotas, login e cadastro
 
+O front tem dois endereços: `/` (o Portfólio) e `/gestao` (a área de gestão).
+
+Quem troca a tela é o React Router.
+
+Na gestão, o login pede o token para a API (`POST /api/login`), guarda no navegador e manda no cabeçalho `Authorization` quando cadastra um projeto (`POST /api/projetos`).
+
+Para entrar, o usuário precisa existir no banco (Aula 24):
+
+```bash
+cd api-node
+node criar-usuario.js email senha
 
 ## 📋 Resumo da execução
 

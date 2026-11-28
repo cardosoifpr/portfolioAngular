@@ -1,12 +1,12 @@
+import { Link } from 'react-router-dom';
+
 function Cabecalho() {
     return (
         <header>
             <h1>Rafaela Portfólio</h1>
             <nav>
-                <a href="#">Ínicio</a>
-                <a href="#">Sobre</a>
-                <a href="#">Projetos</a>
-                <a href="#">Contato</a>
+                <Link to="/">Ínicio</Link>
+                <Link to="/gestao">Gestao</Link>
             </nav>
         </header>
     );
