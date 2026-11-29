@@ -1,50 +1,130 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import API from './api.js';
 
-
-function NovoProjeto({ token }) {
+function NovoProjeto({
+  token,
+  projetoEditando,
+  aoSalvar,
+  aoCancelar,
+  aoExpirarSessao
+}) {
   const [nome, setNome] = useState('');
   const [descricao, setDescricao] = useState('');
   const [tecnologias, setTecnologias] = useState('');
+  const [ano, setAno] = useState(new Date().getFullYear());
+  const [linkGithub, setLinkGithub] = useState('');
+
   const [aviso, setAviso] = useState('');
   const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
 
-  // salvar: manda o projeto para a API.
+  // Preenche o formulário quando um projeto é selecionado.
+  useEffect(() => {
+    if (projetoEditando) {
+      setNome(projetoEditando.nome || '');
+      setDescricao(projetoEditando.descricao || '');
+      setTecnologias(projetoEditando.tecnologias || '');
+      setAno(projetoEditando.ano || new Date().getFullYear());
+      setLinkGithub(projetoEditando.link_github || '');
+      setAviso('');
+      setErro('');
+    } else {
+      limparFormulario();
+      setAviso('');
+      setErro('');
+    }
+  }, [projetoEditando]);
+
+  // Limpa os campos.
+  function limparFormulario() {
+    setNome('');
+    setDescricao('');
+    setTecnologias('');
+    setAno(new Date().getFullYear());
+    setLinkGithub('');
+  }
+
+  // Cadastra ou edita um projeto.
   async function salvar(e) {
     e.preventDefault();
+
     setAviso('');
     setErro('');
 
+    const anoNumerico = Number(ano);
+
+    if (!Number.isInteger(anoNumerico) || anoNumerico < 2000 || anoNumerico > 2100) {
+      setErro('Informe um ano válido entre 2000 e 2100.');
+      return;
+    }
+
+    setSalvando(true);
+
+    const editando = Boolean(projetoEditando);
+
+    const endereco = editando
+      ? API + '/api/projetos/' + projetoEditando.id
+      : API + '/api/projetos';
+
     try {
-      const resposta = await fetch(API + '/api/projetos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, },
+      const resposta = await fetch(endereco, {
+        method: editando ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
         body: JSON.stringify({
-          nome: nome,
-          descricao: descricao,
-          tecnologias: tecnologias
-        }),
+          nome,
+          descricao,
+          tecnologias,
+          ano: anoNumerico,
+          link_github: linkGithub
+        })
       });
 
-      const dados = await resposta.json();
-
-      if (!resposta.ok) {
-        throw new Error(dados.erro);
+      // Verifica se o token expirou ou é inválido.
+      if (resposta.status === 401) {
+        aoExpirarSessao();
+        return;
       }
 
-      setAviso('Projeto ' + dados.id + ' cadastrado.');
-      setNome('');
-      setDescricao('');
-      setTecnologias('');
+      // Trata respostas que não contenham JSON.
+      let dados = {};
+
+      try {
+        dados = await resposta.json();
+      } catch {
+        // A resposta não contém JSON.
+      }
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados.erro || 'Não foi possível salvar o projeto.'
+        );
+      }
+
+      setAviso(
+        editando
+          ? 'Projeto atualizado com sucesso!'
+          : 'Projeto ' + dados.id + ' cadastrado com sucesso!'
+      );
+
+      limparFormulario();
+
+      aoSalvar();
+
     } catch (falha) {
       setErro('Não deu para salvar: ' + falha.message);
+    } finally {
+      setSalvando(false);
     }
   }
 
   return (
     <form onSubmit={salvar}>
-      <h3>Novo projeto</h3>
+      <h3>
+        {projetoEditando ? 'Editar projeto' : 'Novo projeto'}
+      </h3>
 
       <label>
         Nome
@@ -52,6 +132,7 @@ function NovoProjeto({ token }) {
           name="nome"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
+          required
         />
       </label>
 
@@ -73,7 +154,47 @@ function NovoProjeto({ token }) {
         />
       </label>
 
-      <button type="submit">Salvar</button>
+      <label>
+        Ano
+        <input
+          name="ano"
+          type="number"
+          min="2000"
+          max="2100"
+          value={ano}
+          onChange={(e) => setAno(e.target.value)}
+          required
+        />
+      </label>
+
+      <label>
+        Link do GitHub
+        <input
+          name="link_github"
+          type="url"
+          value={linkGithub}
+          onChange={(e) => setLinkGithub(e.target.value)}
+          placeholder="https://github.com/cardosoifpr/projeto"
+        />
+      </label>
+
+      <button type="submit" disabled={salvando}>
+        {salvando
+          ? 'Salvando...'
+          : projetoEditando
+            ? 'Atualizar projeto'
+            : 'Cadastrar projeto'}
+      </button>
+
+      {projetoEditando && (
+        <button
+          type="button"
+          onClick={aoCancelar}
+          disabled={salvando}
+        >
+          Cancelar edição
+        </button>
+      )}
 
       {aviso && <p className="aviso">{aviso}</p>}
       {erro && <p className="erro">{erro}</p>}

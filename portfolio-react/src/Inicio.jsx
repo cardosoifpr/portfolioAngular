@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import API from './api.js';
 import CardProjeto from './CardProjeto.jsx';
@@ -11,6 +10,9 @@ function Inicio() {
   const [erro, setErro] = useState('');
 
   async function buscarProjetos() {
+    setCarregando(true);
+    setErro('');
+
     try {
       const resposta = await fetch(API + '/api/projetos');
 
@@ -23,6 +25,7 @@ function Inicio() {
 
     } catch (falha) {
       setErro('Não deu para carregar os projetos: ' + falha.message);
+
     } finally {
       setCarregando(false);
     }
@@ -34,23 +37,36 @@ function Inicio() {
 
   return (
     <>
-      <h2>Projetos</h2>
+      <section className="inicio">
+        <h2>Projetos</h2>
 
-      {carregando && <p>Carregando projetos...</p>}
-      {erro && <p className="erro">{erro}</p>}
+        {carregando && (
+          <p>Carregando projetos...</p>
+        )}
 
-      <div className="cards">
-        {projetos.map((p) => (
-          <CardProjeto
-            key={p.id}
-            nome={p.nome}
-            descricao={p.descricao}
-            tecnologias={p.tecnologias}
-            link_github={p.link_github}
-            ano={p.ano}
-          />
-        ))}
-      </div>
+        {erro && (
+          <p className="erro">{erro}</p>
+        )}
+
+        {!carregando && !erro && projetos.length === 0 && (
+          <p>Nenhum projeto cadastrado.</p>
+        )}
+
+        {!carregando && !erro && projetos.length > 0 && (
+          <div className="cards">
+            {projetos.map((p) => (
+              <CardProjeto
+                key={p.id}
+                nome={p.nome}
+                descricao={p.descricao}
+                tecnologias={p.tecnologias}
+                link_github={p.link_github}
+                ano={p.ano}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       <Catalogo />
 

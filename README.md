@@ -2,9 +2,11 @@
 
 ## 📖 Descrição do Projeto
 
-Este projeto foi desenvolvido utilizando o framework **Angular** como parte das atividades do 2º trimestre. O objetivo é criar uma aplicação web moderna seguindo o conceito de **SPA (Single Page Application)**, onde a navegação acontece sem recarregar a página inteira, proporcionando uma experiência mais fluida ao usuário.
+Este projeto consiste em um portfólio pessoal desenvolvido com React, integrado a uma API própria em Node.js e Express, utilizando MariaDB como banco de dados.
 
-Diferentemente do projeto desenvolvido anteriormente em PHP, onde cada página era gerada pelo servidor a cada requisição, o Angular executa a maior parte da lógica no navegador por meio de JavaScript e TypeScript, atualizando apenas os elementos necessários da interface.
+A aplicação permite visualizar projetos e tecnologias cadastrados, além de acessar uma área administrativa protegida por autenticação JWT, na qual é possível cadastrar, editar e excluir projetos.
+
+O frontend utiliza componentes reutilizáveis, propriedades, estados, React Router e requisições HTTP com Fetch API.
 
 ---
 
@@ -759,6 +761,61 @@ npm run dev
 ```text
 A tela abre na porta 5173. Por enquanto os projetos sao fixos no `src/App.jsx`; a Aula 27 os traz da API.
 ```
+
+## Como executar o projeto
+
+Para executar a aplicação, é necessário iniciar três programas: MariaDB, API Node.js e frontend React.
+
+### 1. MariaDB — Banco de dados
+
+Na raiz do repositório:
+
+```bash
+sudo service mariadb start
+```
+
+Caso a tabela de usuários ainda não exista:
+
+```bash
+sudo mariadb dwii_db < sql/usuarios.sql
+```
+
+### 2. API — Node.js
+
+Em um terminal:
+
+```bash
+cd api-node
+npm install
+node server.js
+```
+
+A API será executada na porta 3000.
+
+Para criar um usuário administrativo, utilize:
+
+```bash
+node criar-usuario.js seu-email sua-senha
+```
+
+### 3. Frontend — React
+
+Em outro terminal, na raiz do repositório:
+
+```bash
+cd portfolio-react
+npm install
+npm run dev
+```
+
+O frontend será disponibilizado na porta 5173.
+
+### Configuração da API
+
+O endereço da API é centralizado no arquivo `portfolio-react/src/api.js`.
+
+É necessário configurar esse endereço conforme o ambiente utilizado, especialmente no GitHub Codespaces, onde a porta 3000 precisa estar encaminhada e acessível ao frontend.
+
 ### Aula 26: estado, lista e formulario
 
 Os projetos sairam do `App.jsx` e moram em `src/projetos.js`. A tela os desenha com `map`.
@@ -794,6 +851,7 @@ Para entrar, o usuário precisa existir no banco (Aula 24):
 ```bash
 cd api-node
 node criar-usuario.js email senha
+```
 
 ## 📋 Resumo da execução
 
@@ -857,8 +915,6 @@ Essa configuração também demonstra o uso de expiração de credenciais como m
 
 ## 🔑 Resposta única de login
 
-### Resposta única do login
-
 Em caso de credenciais inválidas, tanto para email inexistente quanto para senha incorreta, a API retorna a mesma resposta `401 Unauthorized`:
 
 ```json
@@ -910,6 +966,32 @@ Já `/api/projetos` retorna somente os projetos com status `publicado`.
 
 ---
 
+## Integração do Frontend com a API
+
+O frontend utiliza `fetch` para consumir os dados da API.
+
+| Tela / operação | Requisição | Token |
+|---|---|---|
+| Página inicial | GET `/api/projetos` | Não |
+| Catálogo | GET `/api/tecnologias` | Não |
+| Login | POST `/api/login` | Não |
+| Gestão — listagem | GET `/api/projetos/todos` | Sim |
+| Cadastro de projeto | POST `/api/projetos` | Sim |
+| Edição de projeto | PUT `/api/projetos/:id` | Sim |
+| Exclusão de projeto | DELETE `/api/projetos/:id` | Sim |
+
+Nas operações protegidas, o token JWT é enviado no cabeçalho `Authorization`, no formato:
+
+```http
+Authorization: Bearer TOKEN
+```
+
+O frontend verifica as respostas da API e apresenta mensagens de carregamento, erro, sucesso e lista vazia conforme a situação.
+
+## Segurança da aplicação
+
+Esconder a tela de Gestão no frontend não protege os dados, pois qualquer pessoa pode tentar acessar diretamente os endpoints da API. A proteção real precisa acontecer no backend. Neste projeto, um middleware verifica o token JWT antes de permitir operações administrativas. Assim, requisições sem autenticação válida são recusadas. 
+
 ## 🚧 O que a API ainda não faz
 
 A API ainda não possui cadastro de usuários pela própria API, recuperação ou alteração de senha e diferentes níveis de permissão entre usuários.
@@ -917,6 +999,10 @@ A API ainda não possui cadastro de usuários pela própria API, recuperação o
 As rotas protegidas verificam se o token JWT é válido, mas não possuem diferentes níveis de acesso.
 
 Também não há, até o momento, paginação ou filtros nas listagens e nem uma documentação automática da API, como Swagger/OpenAPI.
+
+Não possui recuperação de senha ou gerenciamento de diferentes níveis de permissão para usuários administrativos.
+
+Não possui filtros ou paginação na listagem de projetos.
 
 ---
 
@@ -930,146 +1016,105 @@ Essa abordagem separa as responsabilidades da aplicação: os componentes ficam 
 
 # 🎯 Autoavaliação
 
-## Conceito pretendido: A
 
-### Justificativa (cite o arquivo de cada critério)
+### Nível C — Integração e estrutura do frontend
 
-- **Consumo da API (Projetos):** `projeto.service.ts` (requisição HTTP GET) e `projetos.ts` (consumo dos dados).
-- **Consumo da API (Catálogo):** `tecnologia.service.ts` (requisição HTTP GET) e `catalogo.ts`/`catalogo.html` (exibição das tecnologias utilizando `async` pipe).
-- **Botão "Ver no GitHub":** `projetos.html` utilizando property binding com `[href]="p.link_github"`.
-- **Tratamento de erro:** `projetos.ts` e `catalogo.ts`.
-- **Tratamento de lista vazia ("nenhum item ainda"):** `projetos.html` e `catalogo.html`.
-- **URL centralizada:** `api.ts`, utilizada pelos arquivos `projeto.service.ts` e `tecnologia.service.ts`.
-- **Boas práticas:** toda a comunicação com a API foi implementada nos services, enquanto os componentes ficaram responsáveis apenas pela apresentação dos dados.
-- **Uso do `async` pipe:** `catalogo.html`, consumindo os dados sem utilizar `subscribe()`.
+**Considero que atingi este nível**, pois implementei a estrutura do frontend utilizando React, com componentes reutilizáveis e passagem de propriedades (`props`) entre eles. A listagem de projetos utiliza `map()` para percorrer os dados e `key` para identificar cada elemento.
 
----
+Também integrei o frontend à API própria utilizando `fetch()` dentro de `useEffect()`, permitindo carregar os dados automaticamente. Implementei estados de carregamento, tratamento de erros e verificação de `response.ok`, além da navegação entre páginas com React Router e `Link`.
 
-# 🎯 Autoavaliação — Formulários
+Na autenticação, implementei o envio dos dados de login, o armazenamento do token JWT no `localStorage` e o envio desse token no cabeçalho `Authorization` das requisições protegidas.
 
-## Conceito pretendido: A
+### Nível B — Gerenciamento de dados e operações CRUD
 
-### Justificativa (cite o arquivo/linha de cada critério)
+**Considero que atingi este nível**, pois desenvolvi uma área de gerenciamento que permite consultar, cadastrar e excluir projetos por meio da API.
 
-- **Form reativo + erro por campo:** `contato.html` (mensagens com `touched`) + `contato.ts` (Validators): as mensagens que analisam erro por campo estão na linha 34 (nome), 50 (email) e 66 (mensagem) e usam `form.validate` e `touched` como parâmetro. Os validators estão no `contato.ts` da linha 21 a 25.
+Implementei as operações HTTP correspondentes: `GET` para consultar, `POST` para cadastrar e `DELETE` para excluir. Também utilizei o método `filter()` para atualizar a lista de projetos após uma exclusão, sem precisar recarregar a página.
 
-- **POST via service + tratamento:** `contato.service.ts` (`http.post`) + `contato.ts` (`subscribe next/error`): `http.post` está na linha 17 do `contato.service.ts`. O `return` envia os dados do formulário para o PHP via POST e retorna a resposta para o componente tratar com `subscribe()`. Na linha 44 e 45 eu usei o `subscribe` e o `next`. A lógica indica que o `subscribe` acompanha a resposta da requisição, e `next` executa quando o envio dá certo, mostrando a mensagem, limpando o formulário e encerrando o estado de envio.
+Além disso, implementei estados de carregamento e mensagens de erro e sucesso, permitindo que o usuário saiba o resultado das operações realizadas. As requisições administrativas utilizam o token JWT para autenticação.
 
-- **Endpoint PHP (`php://input`, validação, prepared, 201/400):** `api/contato.php`: endpoint está na linha 15 do `contato.php`, prepared: 35, validação: 21 a 25, 201: 38, 401: 28.
+### Nível A — Atualização de dados e segurança
 
-- **Estados/robustez/UX (DUA):** `contato.html` (labels `for/id`, sem cor única) + `contato.ts` (estado enviando): Estados/robustez/UX: 28, 44 e 60. Estado enviando: linha 50 do `contato.ts`.
+**Considero que atingi este nível**, pois implementei a edição de projetos utilizando o método `PUT`. Ao selecionar um projeto para edição, seus dados são carregados automaticamente no formulário, permitindo alterar as informações existentes.
 
----
+Também implementei o tratamento de respostas HTTP `401 Unauthorized`. Quando uma requisição protegida retorna esse status, o frontend encerra a sessão, remove o token do `localStorage` e informa ao usuário que a autenticação expirou.
 
-# 🎯 Autoavaliação — CRUD
-
-## Conceito pretendido: A — Plena
-
-Considero que alcancei o conceito **A**, pois implementei o CRUD completo da API, desenvolvi a área de gestão no Angular, tratei os principais erros e realizei testes das requisições. Também compreendi como frontend, service, API e banco de dados se relacionam.
-
-### R1 — API e CRUD
-
-Implementei as quatro operações do CRUD no arquivo `api/projetos.php`.
-
-- **GET:** consulta e lista os projetos.
-- **POST:** cria novos projetos e retorna `201 Created`.
-- **PUT:** altera projetos existentes e retorna `200 OK`.
-- **DELETE:** exclui projetos e retorna `204 No Content`.
-
-A API identifica a operação através de `$_SERVER['REQUEST_METHOD']`, permitindo que o mesmo endereço execute ações diferentes de acordo com o verbo HTTP.
-
-Também utilizei `prepare()` e `execute()` nas operações de escrita, evitando colocar diretamente os dados do usuário dentro das consultas SQL e ajudando a prevenir SQL Injection.
-
-Além disso, implementei os tratamentos de `400`, `404` e `405` e testei as respostas utilizando `curl`.
-
-**Arquivo:** `api/projetos.php`
-
-### R2 — Tela de Gestão
-
-Criei a rota `/gestao` para administrar os projetos do portfólio.
-
-A tela permite:
-
-- adicionar projetos;
-- editar projetos;
-- excluir projetos;
-- validar os campos do formulário;
-- confirmar antes de excluir;
-- visualizar os projetos cadastrados;
-- utilizar o `ProjetoService` para realizar as requisições.
-
-O componente não realiza chamadas HTTP diretamente. A comunicação com a API fica concentrada no service, mantendo uma separação entre a interface e o backend.
-
-**Arquivos principais:**
-
-- `portfolio-angular/src/app/gestao/gestao.ts`
-- `portfolio-angular/src/app/gestao/gestao.html`
-- `portfolio-angular/src/app/gestao/gestao.css`
-- `portfolio-angular/src/app/projeto.service.ts`
-- `portfolio-angular/src/app/app.routes.ts`
-
-### R3 — Atualização sem F5
-
-Implementei a atualização da lista sem precisar recarregar manualmente a página.
-
-Depois de criar ou editar um projeto, a lista é atualizada e o formulário retorna ao modo de adicionar projeto. Na exclusão, o projeto é removido imediatamente do array local utilizando `filter()`.
-
-Entendi que existem duas estratégias possíveis: buscar novamente os dados na API ou modificar o array local. A atualização local evita uma nova requisição, mas pode ficar desatualizada caso outra pessoa ou processo altere o banco.
-
-### R4 — Justificativa e testes
-
-Realizei testes utilizando `curl` e a aba **Network** do DevTools para verificar os métodos, status e respostas da API.
-
-Os principais resultados foram:
-
-- `POST` → `201 Created`, porque um novo recurso foi criado.
-- `PUT` → `200 OK`, porque um recurso existente foi alterado.
-- `DELETE` → `204 No Content`, porque a exclusão foi concluída sem necessidade de retornar conteúdo.
-- `400 Bad Request` → quando os dados enviados são inválidos.
-- `404 Not Found` → quando o projeto informado não existe.
-- `405 Method Not Allowed` → quando o método HTTP não é permitido.
-
-Também compreendi o funcionamento do `OPTIONS` e do pré-voo CORS. O navegador pode verificar primeiro se o servidor permite determinada operação, como um `DELETE`, antes de enviar a requisição principal.
-
-### R5 — Acabamento e entrega
-
-Também considerei os aspectos de acabamento da aplicação, principalmente responsividade, acessibilidade e estados da interface.
-
-Utilizei `label` associado aos campos do formulário, mensagens de erro em texto e procurei manter a navegação adequada pelo teclado. Também verifiquei os estados de carregamento, lista vazia e erro para evitar que a interface simplesmente fique em branco.
-
-O projeto foi salvo no Git e enviado para o repositório com `git push`.
+Por fim, compreendi que a segurança não depende apenas de esconder páginas no frontend. A proteção dos dados deve ser realizada no backend, por meio da validação do token e da autorização das operações protegidas.
 
 ---
 
 
 ## 📚 Conceitos que consolidei
 
-Durante a atividade, consegui consolidar os seguintes conceitos:
+Durante a atividade, consegui consolidar e aplicar os seguintes conceitos:
 
+### Frontend — React e JavaScript
+- React;
+- Componentes reutilizáveis;
+- Propriedades (`props`);
+- Renderização de listas com `map()`;
+- Identificação de elementos com `key`;
+- Estados com `useState()`;
+- Efeitos colaterais com `useEffect()`;
+- Atualização de estado sem recarregar a página;
+- Renderização condicional;
+- Formulários controlados;
+- Validação de formulários;
+- React Router;
+- Navegação com `Link`;
+- Gerenciamento de eventos;
+- Tratamento de erros com `try/catch`;
+- Programação assíncrona com `async/await`.
+
+### Comunicação com a API
 - CRUD;
 - API REST;
-- métodos HTTP;
-- códigos de status HTTP;
-- JSON;
-- CORS e `OPTIONS`;
-- PHP e PDO;
-- SQL parametrizado;
+- Métodos HTTP (`GET`, `POST`, `PUT` e `DELETE`);
+- Códigos de status HTTP;
+- Requisições e respostas HTTP;
+- JSON e `JSON.stringify()`;
+- `fetch()`;
+- Cabeçalhos HTTP (`headers`);
+- `Authorization`;
+- Autenticação com token JWT;
+- CORS e requisições `OPTIONS`;
+- Integração entre frontend e backend.
+
+### Backend e banco de dados
+- Node.js;
+- Express;
+- Rotas da API;
+- Middlewares;
+- Autenticação e autorização;
+- JWT;
+- Criptografia e comparação de senhas com `bcrypt`;
+- Conexão com banco de dados;
+- MariaDB;
+- SQL;
+- Consultas parametrizadas;
 - `prepare()` e `execute()`;
-- prevenção de SQL Injection;
-- Angular Services;
-- `HttpClient`;
-- `Observable`;
-- TypeScript;
-- formulários reativos;
-- `FormGroup`;
-- `patchValue()`;
-- `subscribe()`;
-- rotas do Angular;
-- atualização de estado;
-- validação de formulários;
-- DevTools e Network;
+- Prevenção contra SQL Injection.
+
+### Segurança e tratamento de erros
+- Armazenamento de token com `localStorage`;
+- Envio de token no cabeçalho `Authorization`;
+- Tratamento de respostas `401 Unauthorized`;
+- Encerramento de sessão expirada;
+- Validação de dados no frontend e backend;
+- Separação entre autenticação e autorização;
+- Proteção de rotas e endpoints;
+- Tratamento de erros de requisição.
+
+### Ferramentas e desenvolvimento
+- DevTools do navegador;
+- Aba Network para análise de requisições;
+- Inspeção de respostas HTTP;
+- Testes de endpoints;
 - `curl`;
-- Git e GitHub.
+- Git;
+- GitHub;
+- Organização de arquivos e componentes;
+- Documentação com README.
 
 ---
 
@@ -1479,3 +1524,36 @@ Angular CLI: 21.2.14
 Projeto desenvolvido como atividade prática de aprendizagem do framework Angular, explorando conceitos de SPA, componentes, Angular Router, `routerLink`, `routerLinkActive`, Angular CLI, Node.js, npm e Angular Material.
 
 **Autora:** Rafaela Cardoso.
+
+
+---
+
+## Complemento — funcionalidades implementadas posteriormente
+
+Esta seção complementa o histórico das aulas anteriores e registra os aprimoramentos realizados na versão atual do frontend React e da API Node.js. Ela não substitui nem apaga as explicações, exemplos ou códigos documentados nas aulas.
+
+### Gerenciamento de projetos
+
+A área de Gestão foi ampliada para permitir também a edição dos projetos cadastrados.
+
+- **Listagem:** consulta os projetos pela API e apresenta estados de carregamento, erro e lista vazia.
+- **Cadastro:** envia os dados do formulário utilizando `POST`.
+- **Edição:** carrega os dados do projeto selecionado no formulário e envia as alterações utilizando `PUT`.
+- **Exclusão:** utiliza `DELETE` e atualiza a listagem com `filter()`, sem precisar recarregar a página.
+- **Mensagens:** apresenta retornos de sucesso ou erro de acordo com a resposta da API.
+
+### Tratamento de autenticação expirada
+
+As requisições protegidas verificam o status HTTP retornado pela API. Quando uma operação retorna `401 Unauthorized`, o frontend remove o token armazenado no `localStorage`, encerra a sessão e apresenta uma mensagem informando que é necessário realizar o login novamente.
+
+Esse comportamento complementa a proteção implementada no backend: o frontend controla a experiência da sessão, enquanto o middleware da API valida o token antes de permitir o acesso aos endpoints protegidos.
+
+### Conceitos adicionais aplicados
+
+- Edição de registros com `PUT`;
+- Preenchimento do formulário com os dados do registro selecionado;
+- Exclusão e atualização da listagem sem recarregar a página;
+- Tratamento de respostas `401 Unauthorized`;
+- Encerramento de sessão quando a autenticação não é mais válida;
+- Separação entre autenticação no frontend e validação de token no backend;
+- Estados de carregamento, erro, sucesso e lista vazia.
