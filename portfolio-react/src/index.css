@@ -752,4 +752,13 @@ footer p {
     grid-template-columns: 1fr;
   }
 }
+.acoes-formulario {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
 
+.acoes-formulario button {
+  margin: 0;
+}

@@ -178,26 +178,30 @@ function NovoProjeto({
         />
       </label>
 
-      <button type="submit" disabled={salvando}>
-        {salvando
-          ? 'Salvando...'
-          : projetoEditando
-            ? 'Atualizar projeto'
-            : 'Cadastrar projeto'}
-      </button>
+     <div className="acoes-formulario">
 
-      {projetoEditando && (
-        <button
-          type="button"
-          onClick={aoCancelar}
-          disabled={salvando}
-        >
-          Cancelar edição
-        </button>
-      )}
+  <button type="submit" disabled={salvando}>
+    {salvando
+      ? 'Salvando...'
+      : projetoEditando
+        ? 'Atualizar projeto'
+        : 'Cadastrar projeto'}
+  </button>
 
-      {aviso && <p className="aviso">{aviso}</p>}
-      {erro && <p className="erro">{erro}</p>}
+  {projetoEditando && (
+    <button
+      type="button"
+      onClick={aoCancelar}
+      disabled={salvando}
+    >
+      Cancelar edição
+    </button>
+  )}
+
+</div>
+
+{aviso && <p className="aviso">{aviso}</p>}
+{erro && <p className="erro">{erro}</p>}
     </form>
   );
 }
