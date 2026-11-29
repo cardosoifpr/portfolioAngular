@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from 'react';
 import API from './api.js';
 import NovoProjeto from './NovoProjeto.jsx';
 import ListaProjetos from './ListaProjetos.jsx';
+import './index.css';
 
 function Gestao() {
   const [email, setEmail] = useState('');
@@ -21,18 +21,19 @@ function Gestao() {
 
   const [projetoEditando, setProjetoEditando] = useState(null);
 
-  // Trata token inválido ou expirado.
+  // ENCERRAR SESSÃO
   function encerrarSessao() {
     localStorage.removeItem('token');
     setToken('');
     setProjetos([]);
     setProjetoEditando(null);
-    setAvisoLogin('Sua sessão expirou. Entre novamente.');
+    setAvisoLogin('Sua sessão expirou. Por favor, realize o login novamente.');
   }
 
-  // Realiza o login.
+  // REALIZAR LOGIN
   async function entrar(e) {
     e.preventDefault();
+
     setErro('');
     setAvisoLogin('');
 
@@ -48,7 +49,7 @@ function Gestao() {
       const dados = await resposta.json();
 
       if (!resposta.ok) {
-        throw new Error(dados.erro || 'Falha no login.');
+        throw new Error(dados.erro || 'Não foi possível realizar o login.');
       }
 
       localStorage.setItem('token', dados.token);
@@ -56,11 +57,11 @@ function Gestao() {
       setSenha('');
 
     } catch (falha) {
-      setErro('Não deu para entrar: ' + falha.message);
+      setErro(falha.message);
     }
   }
 
-  // Busca os projetos da API.
+  // CARREGAR PROJETOS
   async function carregarProjetos() {
     if (!token) return;
 
@@ -70,7 +71,7 @@ function Gestao() {
     try {
       const resposta = await fetch(API + '/api/projetos/todos', {
         headers: {
-          'Authorization': 'Bearer ' + token
+          Authorization: 'Bearer ' + token
         }
       });
 
@@ -82,7 +83,7 @@ function Gestao() {
       }
 
       if (!resposta.ok) {
-        throw new Error(dados.erro || 'Erro ao buscar projetos.');
+        throw new Error(dados.erro || 'Não foi possível carregar os projetos.');
       }
 
       setProjetos(dados);
@@ -94,17 +95,17 @@ function Gestao() {
     }
   }
 
-  // Carrega os projetos quando o usuário entra.
+  // ATUALIZAR PROJETOS AO ENTRAR
   useEffect(() => {
     if (token) {
       carregarProjetos();
     }
   }, [token]);
 
-  // Exclui um projeto.
+  // EXCLUIR PROJETO
   async function excluirProjeto(id) {
     const confirmar = window.confirm(
-      'Deseja realmente excluir este projeto?'
+      'Tem certeza de que deseja excluir este projeto?'
     );
 
     if (!confirmar) return;
@@ -112,15 +113,12 @@ function Gestao() {
     setErroProjetos('');
 
     try {
-      const resposta = await fetch(
-        API + '/api/projetos/' + id,
-        {
-          method: 'DELETE',
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
+      const resposta = await fetch(API + '/api/projetos/' + id, {
+        method: 'DELETE',
+        headers: {
+          Authorization: 'Bearer ' + token
         }
-      );
+      });
 
       if (resposta.status === 401) {
         encerrarSessao();
@@ -128,19 +126,12 @@ function Gestao() {
       }
 
       if (!resposta.ok) {
-        let dados = {};
-
-        try {
-          dados = await resposta.json();
-        } catch {
-          // Resposta sem JSON.
-        }
-
-        throw new Error(dados.erro || 'Não foi possível excluir.');
+        const dados = await resposta.json();
+        throw new Error(dados.erro || 'Não foi possível excluir o projeto.');
       }
 
-      setProjetos((listaAtual) =>
-        listaAtual.filter((projeto) => projeto.id !== id)
+      setProjetos(listaAtual =>
+        listaAtual.filter(projeto => projeto.id !== id)
       );
 
       if (projetoEditando?.id === id) {
@@ -152,7 +143,7 @@ function Gestao() {
     }
   }
 
-  // Seleciona um projeto para edição.
+  // EDITAR PROJETO
   function editarProjeto(projeto) {
     setProjetoEditando(projeto);
 
@@ -162,18 +153,18 @@ function Gestao() {
     });
   }
 
-  // Atualiza a lista depois de cadastrar ou editar.
+  // ATUALIZAR LISTAGEM APÓS SALVAR
   function projetoSalvo() {
     setProjetoEditando(null);
     carregarProjetos();
   }
 
-  // Cancela a edição.
+  // CANCELAR EDIÇÃO
   function cancelarEdicao() {
     setProjetoEditando(null);
   }
 
-  // Sai da área administrativa.
+  // ENCERRAR SESSÃO MANUALMENTE
   function sair() {
     localStorage.removeItem('token');
     setToken('');
@@ -182,74 +173,223 @@ function Gestao() {
     setAvisoLogin('');
   }
 
-  // Tela de login.
+  // =====================================
+  // TELA DE ACESSO
+  // =====================================
+
   if (!token) {
     return (
-      <section className="gestao">
-        <h2>Gestão</h2>
+      <main className="pagina-gestao">
 
-        {avisoLogin && (
-          <p className="aviso">{avisoLogin}</p>
-        )}
+        <section className="login-container">
 
-        <form onSubmit={entrar}>
-          <label>
-            E-mail
-            <input
-              name="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
+          <div className="login-cabecalho">
+            <span className="login-etiqueta">
+              ACESSO RESTRITO
+            </span>
 
-          <label>
-            Senha
-            <input
-              name="senha"
-              type="password"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              required
-            />
-          </label>
+            <h2>Área administrativa</h2>
 
-          <button type="submit">Entrar</button>
-        </form>
+            <p>
+              Acesse o painel administrativo para gerenciar
+              os projetos disponíveis no portfólio.
+            </p>
+          </div>
 
-        {erro && <p className="erro">{erro}</p>}
-      </section>
+          {avisoLogin && (
+            <p className="aviso">{avisoLogin}</p>
+          )}
+
+          <form onSubmit={entrar} className="form-login">
+
+            <label>
+              E-mail
+
+              <input
+                name="email"
+                type="email"
+                placeholder="Informe seu e-mail"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
+            </label>
+
+            <label>
+              Senha
+
+              <input
+                name="senha"
+                type="password"
+                placeholder="Informe sua senha"
+                value={senha}
+                onChange={e => setSenha(e.target.value)}
+                required
+              />
+            </label>
+
+            <button type="submit">
+              Acessar painel
+            </button>
+
+          </form>
+
+          {erro && (
+            <p className="erro">{erro}</p>
+          )}
+
+          <p className="login-rodape">
+            Ambiente administrativo do portfólio.
+          </p>
+
+        </section>
+
+      </main>
     );
   }
 
-  // Área administrativa.
+  // =====================================
+  // PAINEL DE GERENCIAMENTO
+  // =====================================
+
   return (
-    <section className="gestao">
-      <h2>Gestão de projetos</h2>
+    <main className="pagina-gestao">
 
-      <p>Você está autenticado.</p>
+      <section className="painel-gestao">
 
-      <NovoProjeto
-        token={token}
-        projetoEditando={projetoEditando}
-        aoSalvar={projetoSalvo}
-        aoCancelar={cancelarEdicao}
-        aoExpirarSessao={encerrarSessao}
-      />
+        {/* CABEÇALHO */}
 
-      <ListaProjetos
-        projetos={projetos}
-        carregando={carregando}
-        erro={erroProjetos}
-        aoEditar={editarProjeto}
-        aoExcluir={excluirProjeto}
-      />
+        <div className="painel-cabecalho">
 
-      <button type="button" onClick={sair}>
-        Sair
-      </button>
-    </section>
+          <div>
+            <span className="painel-etiqueta">
+              PAINEL ADMINISTRATIVO
+            </span>
+
+            <h2>Gerenciamento de projetos</h2>
+
+            <p>
+              Gerencie os projetos cadastrados e mantenha
+              as informações do portfólio atualizadas.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="botao-sair"
+            onClick={sair}
+          >
+            Encerrar sessão
+          </button>
+
+        </div>
+
+        {/* INDICADORES */}
+
+        <section className="painel-resumo">
+
+          <div className="resumo-card">
+            <div>
+              <span className="resumo-titulo">
+                Total de projetos
+              </span>
+
+              <strong>{projetos.length}</strong>
+            </div>
+          </div>
+
+          <div className="resumo-card">
+            <div>
+              <span className="resumo-titulo">
+                Status da sessão
+              </span>
+
+              <strong className="status-ativo">
+                Autenticada
+              </strong>
+            </div>
+          </div>
+
+        </section>
+
+        {/* CADASTRO E EDIÇÃO */}
+
+        <section className="gestao-secao">
+
+          <div className="secao-cabecalho">
+
+            <div>
+              <span className="secao-etiqueta">
+                GERENCIAMENTO
+              </span>
+
+              <h3>
+                {projetoEditando
+                  ? 'Editar projeto'
+                  : 'Cadastrar novo projeto'}
+              </h3>
+
+              <p>
+                {projetoEditando
+                  ? 'Altere os dados necessários e salve as atualizações.'
+                  : 'Insira as informações do projeto para adicioná-lo ao portfólio.'}
+              </p>
+            </div>
+
+          </div>
+
+          <NovoProjeto
+            token={token}
+            projetoEditando={projetoEditando}
+            aoSalvar={projetoSalvo}
+            aoCancelar={cancelarEdicao}
+            aoExpirarSessao={encerrarSessao}
+          />
+
+        </section>
+
+        {/* LISTAGEM */}
+
+        <section className="gestao-secao">
+
+          <div className="secao-cabecalho">
+
+            <div>
+              <span className="secao-etiqueta">
+                PORTFÓLIO
+              </span>
+
+              <h3>Projetos cadastrados</h3>
+
+              <p>
+                Consulte os registros disponíveis, edite informações
+                ou remova projetos quando necessário.
+              </p>
+            </div>
+
+          </div>
+
+          <ListaProjetos
+            projetos={projetos}
+            carregando={carregando}
+            erro={erroProjetos}
+            aoEditar={editarProjeto}
+            aoExcluir={excluirProjeto}
+          />
+
+        </section>
+
+        {/* RODAPÉ */}
+
+        <div className="painel-rodape">
+          <p>
+            Sistema de gerenciamento do portfólio
+          </p>
+        </div>
+
+      </section>
+
+    </main>
   );
 }
 

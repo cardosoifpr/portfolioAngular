@@ -14,14 +14,14 @@ function Catalogo() {
       const resposta = await fetch(API + '/api/tecnologias');
 
       if (!resposta.ok) {
-        throw new Error('A API respondeu ' + resposta.status);
+        throw new Error('A API respondeu com o status ' + resposta.status);
       }
 
       const dados = await resposta.json();
       setTecnologias(dados);
 
     } catch (falha) {
-      setErro('Erro ao carregar tecnologias: ' + falha.message);
+      setErro('Não foi possível carregar as tecnologias. ' + falha.message);
 
     } finally {
       setCarregando(false);
@@ -34,28 +34,65 @@ function Catalogo() {
 
   return (
     <section className="catalogo">
-      <h2>Catálogo de tecnologias</h2>
+      <div className="catalogo-cabecalho">
+        <span className="catalogo-subtitulo">CONHECIMENTOS TÉCNICOS</span>
+        <h2>Catálogo de tecnologias</h2>
+        <p>
+          Conheça as tecnologias e ferramentas utilizadas
+          no desenvolvimento dos projetos.
+        </p>
+      </div>
 
       {carregando && (
-        <p>Carregando tecnologias...</p>
+        <div className="catalogo-estado">
+          <span className="catalogo-spinner"></span>
+          <p>Carregando tecnologias...</p>
+        </div>
       )}
 
       {erro && (
-        <p className="erro">{erro}</p>
+        <div className="catalogo-mensagem erro">
+          <p>{erro}</p>
+          <button onClick={buscarTecnologias}>
+            Tentar novamente
+          </button>
+        </div>
       )}
 
       {!carregando && !erro && tecnologias.length === 0 && (
-        <p>Nenhuma tecnologia cadastrada.</p>
+        <div className="catalogo-vazio">
+          <h3>Nenhuma tecnologia cadastrada</h3>
+          <p>
+            As tecnologias adicionadas serão exibidas nesta seção.
+          </p>
+        </div>
       )}
 
       {!carregando && !erro && tecnologias.length > 0 && (
-        <ul>
-          {tecnologias.map((t) => (
-            <li key={t.id}>
-              {t.nome} - {t.categoria}
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="catalogo-info">
+            <span>
+              {tecnologias.length} tecnologia(s) cadastrada(s)
+            </span>
+          </div>
+
+          <div className="catalogo-lista">
+            {tecnologias.map((tecnologia) => (
+              <article className="tecnologia-card" key={tecnologia.id}>
+                <div className="tecnologia-icone">
+                  &lt;/&gt;
+                </div>
+
+                <div className="tecnologia-conteudo">
+                  <h3>{tecnologia.nome}</h3>
+                  <span className="tecnologia-categoria">
+                    {tecnologia.categoria}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
       )}
     </section>
   );

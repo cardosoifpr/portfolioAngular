@@ -1557,3 +1557,5 @@ Esse comportamento complementa a proteção implementada no backend: o frontend 
 - Encerramento de sessão quando a autenticação não é mais válida;
 - Separação entre autenticação no frontend e validação de token no backend;
 - Estados de carregamento, erro, sucesso e lista vazia.
+
+Declaração de uso de IA: Foi utilizada inteligência artificial (ChatGPT) como ferramenta de apoio para organizar, revisar e estruturar a documentação deste README, preservando o conteúdo e o registro das atividades desenvolvidas.

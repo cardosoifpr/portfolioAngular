@@ -42,19 +42,15 @@ function ListaProjetos({ projetos, carregando, erro, aoEditar, aoExcluir }) {
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={() => aoEditar(projeto)}
-          >
-            Editar
-          </button>
+        <div className="acoes-projeto">
+            <button onClick={() => aoEditar(projeto)}>
+                Editar
+            </button>
 
-          <button
-            type="button"
-            onClick={() => aoExcluir(projeto.id)}
-          >
-            Excluir
-          </button>
+            <button onClick={() => aoExcluir(projeto.id)}>
+                Excluir
+            </button>
+        </div>
         </article>
       ))}
     </section>
