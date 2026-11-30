@@ -31,6 +31,7 @@ function Catalogo() {
   useEffect(() => {
     buscarTecnologias();
   }, []);
+  
 
   return (
     <section className="catalogo">

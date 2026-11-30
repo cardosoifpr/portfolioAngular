@@ -853,6 +853,25 @@ cd api-node
 node criar-usuario.js email senha
 ```
 
+### Aula 29: Publicação do Portfólio
+
+Site: https://cardosoifpr.github.io/2026-DWII-portfolioAngular/
+
+O site do portfólio fica hospedado no GitHub Pages, utilizando os arquivos da pasta `docs/` do repositório. Já a API e o banco de dados continuam funcionando pelo Codespace. Por isso, quando ele está desligado, o site abre normalmente, mas não consegue buscar os projetos.
+
+Quando fizer alguma alteração no front-end e quiser atualizar o site publicado, execute os comandos:
+
+```bash
+cd portfolio-react
+npm run publicar
+cd ..
+git add docs portfolio-react
+git commit -m "Atualiza o Portfolio publicado"
+git push
+```
+
+Antes de acessar ou apresentar o site, é necessário iniciar o Codespace, ligar o banco de dados e a API e deixar a porta 3000 como Public. Quando o Codespace é reiniciado, essa porta pode voltar para Private, sendo necessário alterar novamente.
+
 ## 📋 Resumo da execução
 
 A ordem para executar e testar a API é:

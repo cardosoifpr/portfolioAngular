@@ -7,7 +7,6 @@ function Cabecalho() {
 
       <nav>
         <Link to="/">Início</Link>
-        <Link to="/catalogo">Catálogo</Link>
         <Link to="/gestao">Gestão</Link>
       </nav>
     </header>
