@@ -855,7 +855,7 @@ node criar-usuario.js email senha
 
 ### Aula 29: Publicação do Portfólio
 
-Site: https://cardosoifpr.github.io/2026-DWII-portfolioAngular/
+Site: https://cardosoifpr.github.io/portfolioAngular/
 
 O site do portfólio fica hospedado no GitHub Pages, utilizando os arquivos da pasta `docs/` do repositório. Já a API e o banco de dados continuam funcionando pelo Codespace. Por isso, quando ele está desligado, o site abre normalmente, mas não consegue buscar os projetos.
 
