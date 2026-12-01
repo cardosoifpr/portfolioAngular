@@ -8,23 +8,43 @@ function Inicio() {
   const [projetos, setProjetos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [copiaReserva, setCopiaReserva] = useState(false);
 
   async function buscarProjetos() {
     setCarregando(true);
     setErro('');
+    setCopiaReserva(false);
 
     try {
-      const resposta = await fetch(API + '/api/projetos');
+      const resposta = await fetch(`${API}/api/projetos`);
 
       if (!resposta.ok) {
-        throw new Error('A API respondeu ' + resposta.status);
+        throw new Error('A API respondeu com status ' + resposta.status);
       }
 
       const dados = await resposta.json();
       setProjetos(dados);
 
     } catch (falha) {
-      setErro('Não deu para carregar os projetos: ' + falha.message);
+      console.warn('API indisponível. Carregando cópia de reserva.', falha);
+
+      try {
+        const respostaReserva = await fetch(
+          `${import.meta.env.BASE_URL}projetos.json`
+        );
+
+        if (!respostaReserva.ok) {
+          throw new Error('Não foi possível carregar a cópia de reserva.');
+        }
+
+        const dadosReserva = await respostaReserva.json();
+
+        setProjetos(dadosReserva);
+        setCopiaReserva(true);
+
+      } catch (erroReserva) {
+        setErro('Não foi possível carregar os projetos. ' + erroReserva.message);
+      }
 
     } finally {
       setCarregando(false);
@@ -42,6 +62,12 @@ function Inicio() {
 
         {carregando && (
           <p>Carregando projetos...</p>
+        )}
+
+        {copiaReserva && !carregando && (
+          <p className="aviso-reserva">
+            A API está indisponível. Exibindo uma cópia de reserva dos projetos.
+          </p>
         )}
 
         {erro && (

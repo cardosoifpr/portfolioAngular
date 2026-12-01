@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 
 import Cabecalho from './Cabecalho.jsx';
 import Gestao from './Gestao.jsx';
@@ -9,25 +9,20 @@ import Rodape from './Rodape.jsx';
 
 function App() {
   return (
-    <BrowserRouter>
-      <>
-        <Cabecalho />
+    <>
+      <Cabecalho />
 
-        <main>
-          <Routes>
-            <Route path="/" element={<Inicio />} />
+      <main>
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/catalogo" element={<Catalogo />} />
+          <Route path="/gestao" element={<Gestao />} />
+          <Route path="*" element={<NaoEncontrada />} />
+        </Routes>
+      </main>
 
-            <Route path="/catalogo" element={<Catalogo />} />
-
-            <Route path="/gestao" element={<Gestao />} />
-
-            <Route path="*" element={<NaoEncontrada />} />
-          </Routes>
-        </main>
-
-        <Rodape />
-      </>
-    </BrowserRouter>
+      <Rodape />
+    </>
   );
 }
 
