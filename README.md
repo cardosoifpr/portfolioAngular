@@ -872,6 +872,18 @@ git push
 
 Antes de acessar ou apresentar o site, é necessário iniciar o Codespace, ligar o banco de dados e a API e deixar a porta 3000 como Public. Quando o Codespace é reiniciado, essa porta pode voltar para Private, sendo necessário alterar novamente.
 
+## Funcionamento com API e sem API
+
+O portfólio consegue exibir os projetos em duas situações:
+
+| Situação | Funcionamento |
+|---|---|
+| **Com a API ligada** | O site busca os projetos diretamente da API e exibe os dados atualizados. |
+| **Sem a API** | O site utiliza o arquivo `public/projetos.json`, que contém uma cópia de reserva dos projetos. |
+| **Aviso de indisponibilidade** | Quando a API não responde, o site informa ao visitante que está exibindo uma cópia de reserva. |
+
+A cópia de reserva permite que a página inicial continue exibindo os projetos mesmo quando a API estiver indisponível.
+
 ## 📋 Resumo da execução
 
 A ordem para executar e testar a API é:
