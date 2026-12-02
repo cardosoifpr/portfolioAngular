@@ -5,6 +5,15 @@ import NovoProjeto from './NovoProjeto.jsx';
 import ListaProjetos from './ListaProjetos.jsx';
 import './index.css';
 
+// TRATAR ERROS DE CONEXÃO
+function obterMensagemErro(falha) {
+  if (falha instanceof TypeError) {
+    return 'Não foi possível conectar ao servidor. As funcionalidades de gestão estão temporariamente indisponíveis. Verifique se o Codespace e a API estão ativos.';
+  }
+
+  return falha.message || 'Ocorreu um erro inesperado. Tente novamente.';
+}
+
 function Gestao() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -58,7 +67,7 @@ function Gestao() {
       setSenha('');
 
     } catch (falha) {
-      setErro(falha.message);
+      setErro(obterMensagemErro(falha));
     }
   }
 
@@ -90,7 +99,7 @@ function Gestao() {
       setProjetos(dados);
 
     } catch (falha) {
-      setErroProjetos(falha.message);
+      setErroProjetos(obterMensagemErro(falha));
     } finally {
       setCarregando(false);
     }
@@ -140,7 +149,7 @@ function Gestao() {
       }
 
     } catch (falha) {
-      setErroProjetos(falha.message);
+      setErroProjetos(obterMensagemErro(falha));
     }
   }
 
@@ -174,9 +183,7 @@ function Gestao() {
     setAvisoLogin('');
   }
 
-  // =====================================
   // TELA DE ACESSO
-  // =====================================
 
   if (!token) {
     return (
@@ -249,9 +256,7 @@ function Gestao() {
     );
   }
 
-  // =====================================
   // PAINEL DE GERENCIAMENTO
-  // =====================================
 
   return (
     <main className="pagina-gestao">

@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import API from './api.js';
 
+// TRATAR ERROS DE CONEXÃO
+function obterMensagemErro(falha) {
+  if (falha instanceof TypeError) {
+    return 'Não foi possível conectar ao servidor. O cadastro e a edição estão temporariamente indisponíveis. Verifique se o Codespace e a API estão ativos.';
+  }
+
+  return falha.message || 'Ocorreu um erro inesperado. Tente novamente.';
+}
+
 function NovoProjeto({
   token,
   projetoEditando,
@@ -114,7 +123,7 @@ function NovoProjeto({
       aoSalvar();
 
     } catch (falha) {
-      setErro('Não deu para salvar: ' + falha.message);
+      setErro('Não deu para salvar: ' + obterMensagemErro(falha));
     } finally {
       setSalvando(false);
     }
@@ -178,30 +187,30 @@ function NovoProjeto({
         />
       </label>
 
-     <div className="acoes-formulario">
+      <div className="acoes-formulario">
 
-  <button type="submit" disabled={salvando}>
-    {salvando
-      ? 'Salvando...'
-      : projetoEditando
-        ? 'Atualizar projeto'
-        : 'Cadastrar projeto'}
-  </button>
+        <button type="submit" disabled={salvando}>
+          {salvando
+            ? 'Salvando...'
+            : projetoEditando
+              ? 'Atualizar projeto'
+              : 'Cadastrar projeto'}
+        </button>
 
-  {projetoEditando && (
-    <button
-      type="button"
-      onClick={aoCancelar}
-      disabled={salvando}
-    >
-      Cancelar edição
-    </button>
-  )}
+        {projetoEditando && (
+          <button
+            type="button"
+            onClick={aoCancelar}
+            disabled={salvando}
+          >
+            Cancelar edição
+          </button>
+        )}
 
-</div>
+      </div>
 
-{aviso && <p className="aviso">{aviso}</p>}
-{erro && <p className="erro">{erro}</p>}
+      {aviso && <p className="aviso">{aviso}</p>}
+      {erro && <p className="erro">{erro}</p>}
     </form>
   );
 }
