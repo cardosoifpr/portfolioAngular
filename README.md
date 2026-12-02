@@ -1685,11 +1685,11 @@ Angular CLI: 21.2.14
 
 Os novos projetos cadastrados pela área de Gestão aparecem automaticamente na página inicial porque os dados são consultados diretamente na API, sem necessidade de republicar o frontend.
 
-A cópia `public/projetos.json` é uma reserva e precisa ser atualizada e publicada novamente para acompanhar os dados mais recentes.
+Quando a API está indisponível, a página inicial utiliza a cópia de reserva `public/projetos.json`, que deve ser atualizada e publicada novamente para acompanhar os dados mais recentes.
 
-Alterações no CSS também precisam de uma nova publicação, pois os arquivos de estilo fazem parte da versão compilada do frontend.
+Alterações no CSS exigem uma nova publicação porque os arquivos de estilo fazem parte da versão compilada do frontend.
 
-O mesmo processo de publicação deve ser realizado quando houver alterações nos componentes ou nas demais partes do frontend.
+O mesmo processo deve ser realizado quando houver alterações nos componentes ou nas demais partes do frontend.
 
 
 # 👨‍💻 Autor
