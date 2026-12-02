@@ -919,7 +919,7 @@ O endereço da API é definido no arquivo `.env`, localizado na raiz de `portfol
 Exemplo:
 
 ```env
-VITE_API_URL=https://endereco-da-api
+VITE_API_URL=https://animated-chainsaw-pjv6p66wpqr6f7rg7-3000.app.github.dev
 ```
 
 O arquivo `src/api.js` utiliza essa variável:
