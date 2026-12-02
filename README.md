@@ -872,6 +872,113 @@ git push
 
 Antes de acessar ou apresentar o site, é necessário iniciar o Codespace, ligar o banco de dados e a API e deixar a porta 3000 como Public. Quando o Codespace é reiniciado, essa porta pode voltar para Private, sendo necessário alterar novamente.
 
+
+### Estrutura atual do frontend React
+
+A versão atual do frontend utiliza React, Vite e React Router. Os principais arquivos estão organizados da seguinte maneira:
+
+```text
+portfolio-react/
+├── public/
+│   ├── projetos.json
+│   └── favicon.svg
+├── src/
+│   ├── App.jsx
+│   ├── Inicio.jsx
+│   ├── Gestao.jsx
+│   ├── Catalogo.jsx
+│   ├── CardProjeto.jsx
+│   ├── ListaProjetos.jsx
+│   ├── NovoProjeto.jsx
+│   ├── NaoEncontrada.jsx
+│   ├── api.js
+│   └── main.jsx
+├── .env
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+Principais responsabilidades:
+
+- `src/App.jsx`: organiza as rotas e os componentes principais.
+- `src/main.jsx`: inicializa o React e configura o React Router.
+- `src/Inicio.jsx`: apresenta os projetos e utiliza a cópia de reserva quando necessário.
+- `src/Gestao.jsx`: controla o acesso à área administrativa.
+- `src/Catalogo.jsx`: apresenta o catálogo de tecnologias.
+- `src/api.js`: centraliza o endereço da API.
+- `public/projetos.json`: armazena a cópia de reserva dos projetos.
+- `.env`: armazena a URL da API utilizada pelo frontend.
+- `index.html`: define o idioma, título, descrição e favicon da página.
+- `docs/`: contém os arquivos gerados para publicação no GitHub Pages.
+
+### Configuração da variável de ambiente
+
+O endereço da API é definido no arquivo `.env`, localizado na raiz de `portfolio-react`, junto ao `package.json`.
+
+Exemplo:
+
+```env
+VITE_API_URL=https://endereco-da-api
+```
+
+O arquivo `src/api.js` utiliza essa variável:
+
+```js
+const API = import.meta.env.VITE_API_URL;
+
+export default API;
+```
+
+O prefixo `VITE_` permite que o Vite disponibilize a variável no frontend.
+
+Após modificar o `.env`, é necessário reiniciar o servidor de desenvolvimento para carregar a nova configuração.
+
+### Processo de publicação
+
+Para gerar os arquivos que serão utilizados pelo GitHub Pages, execute:
+
+```bash
+cd portfolio-react
+npm run publicar
+```
+
+O comando gera a versão de produção na pasta `docs/` e cria o arquivo `404.html` a partir do `index.html`.
+
+Em seguida, envie as alterações ao GitHub:
+
+```bash
+cd ..
+git add docs portfolio-react
+git commit -m "Atualiza o Portfolio publicado"
+git push
+```
+
+O GitHub Pages utiliza a pasta `docs/` do repositório `portfolioAngular` para disponibilizar o site.
+
+Site publicado:
+
+https://cardosoifpr.github.io/portfolioAngular/
+
+### Rotas e página não encontrada
+
+A navegação utiliza React Router, com as seguintes rotas:
+
+- `/`: página inicial;
+- `/catalogo`: catálogo de tecnologias;
+- `/gestao`: área administrativa;
+- demais endereços: página não encontrada.
+
+O arquivo `404.html` permite que o GitHub Pages entregue a aplicação quando um endereço interno é acessado diretamente.
+
+### Arquivos de publicação
+
+A pasta `public/` contém os arquivos estáticos utilizados pelo frontend. Durante o build, o Vite copia esses arquivos para a pasta de saída.
+
+Assim, `public/projetos.json` também fica disponível em `docs/projetos.json`, permitindo que a cópia de reserva seja utilizada no site publicado.
+```
+
+
 ## Funcionamento com API e sem API
 
 O portfólio consegue exibir os projetos em duas situações:
@@ -883,6 +990,27 @@ O portfólio consegue exibir os projetos em duas situações:
 | **Aviso de indisponibilidade** | Quando a API não responde, o site informa ao visitante que está exibindo uma cópia de reserva. |
 
 A cópia de reserva permite que a página inicial continue exibindo os projetos mesmo quando a API estiver indisponível.
+
+
+## Funcionamento das telas com API e sem API
+
+| Tela | Com API disponível | Sem API disponível |
+|---|---|---|
+| Início | Exibe os projetos consultados na API. | Exibe a cópia de reserva `projetos.json` e informa que a API está indisponível. |
+| Catálogo | Consulta as tecnologias na API. | Apresenta o tratamento de indisponibilidade ou erro de carregamento. |
+| Gestão | Permite realizar login e operações administrativas. | Apresenta uma mensagem de indisponibilidade ao tentar utilizar os serviços da API. |
+| Página não encontrada | Exibe a mensagem de endereço inexistente. | Continua disponível, pois é uma página do frontend. |
+
+### Execução do Portfolio React
+
+Antes de apresentar, verifique se o site publicado no GitHub Pages está funcionando.
+
+- **Página inicial:** funciona mesmo com a API desligada, pois utiliza uma cópia de reserva dos projetos armazenada em `projetos.json`.
+- **Gestão:** para realizar login, cadastrar, editar ou excluir projetos, é necessário iniciar o Codespace, o banco de dados e a API.
+- **Dados atualizados:** para visualizar as alterações mais recentes feitas na API, ela precisa estar disponível.
+- **Sem API:** a página inicial continua exibindo os projetos da cópia de reserva, mas as funcionalidades que dependem do servidor podem ficar indisponíveis.
+
+Portanto, para demonstrar todas as funcionalidades do portfólio, inicie o Codespace, verifique o banco de dados e execute a API antes da apresentação.
 
 ## 📋 Resumo da execução
 
@@ -925,6 +1053,8 @@ A ordem para executar e testar a API é:
 Assim, `node server.js` é executado dentro de `api-node/`, enquanto os comandos `curl` usados para demonstrar o funcionamento da API são executados a partir da raiz do repositório.
 
 ---
+
+
 
 ## 🔐 Validade do token JWT
 
@@ -1549,6 +1679,18 @@ Angular CLI: 21.2.14
 ```
 
 ---
+
+
+## Atualização dos projetos e publicação do CSS
+
+Os novos projetos cadastrados pela área de Gestão aparecem automaticamente na página inicial porque os dados são consultados diretamente na API, sem necessidade de republicar o frontend.
+
+A cópia `public/projetos.json` é uma reserva e precisa ser atualizada e publicada novamente para acompanhar os dados mais recentes.
+
+Alterações no CSS também precisam de uma nova publicação, pois os arquivos de estilo fazem parte da versão compilada do frontend.
+
+O mesmo processo de publicação deve ser realizado quando houver alterações nos componentes ou nas demais partes do frontend.
+
 
 # 👨‍💻 Autor
 

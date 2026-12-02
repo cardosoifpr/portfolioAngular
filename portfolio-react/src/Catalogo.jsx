@@ -5,10 +5,12 @@ function Catalogo() {
   const [tecnologias, setTecnologias] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [usandoReserva, setUsandoReserva] = useState(false);
 
   async function buscarTecnologias() {
     setCarregando(true);
     setErro('');
+    setUsandoReserva(false);
 
     try {
       const resposta = await fetch(API + '/api/tecnologias');
@@ -21,7 +23,25 @@ function Catalogo() {
       setTecnologias(dados);
 
     } catch (falha) {
-      setErro('Não foi possível carregar as tecnologias. ' + falha.message);
+      try {
+        const respostaReserva = await fetch(
+          `${import.meta.env.BASE_URL}tecnologias.json`
+        );
+
+        if (!respostaReserva.ok) {
+          throw new Error('Não foi possível carregar a cópia de reserva.');
+        }
+
+        const dadosReserva = await respostaReserva.json();
+
+        setTecnologias(dadosReserva);
+        setUsandoReserva(true);
+
+      } catch (erroReserva) {
+        setErro(
+          'Não foi possível carregar as tecnologias da API nem da cópia de reserva.'
+        );
+      }
 
     } finally {
       setCarregando(false);
@@ -31,7 +51,6 @@ function Catalogo() {
   useEffect(() => {
     buscarTecnologias();
   }, []);
-  
 
   return (
     <section className="catalogo">
@@ -56,6 +75,18 @@ function Catalogo() {
           <p>{erro}</p>
           <button onClick={buscarTecnologias}>
             Tentar novamente
+          </button>
+        </div>
+      )}
+
+      {!carregando && usandoReserva && (
+        <div className="catalogo-mensagem">
+          <p>
+            A API está indisponível. Exibindo a cópia de reserva
+            das tecnologias, que pode não conter os dados mais recentes.
+          </p>
+          <button onClick={buscarTecnologias}>
+            Tentar carregar dados atualizados
           </button>
         </div>
       )}
