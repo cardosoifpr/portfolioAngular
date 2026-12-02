@@ -211,6 +211,6 @@ app.post('/api/login', async (req, res) => {
 });
 
 
-app.listen(PORTA, () => {
-   console.log('API no ar em http://localhost:' + PORTA)
+app.listen(PORTA, '0.0.0.0', () => {
+    console.log(`API rodando na porta ${PORTA}`);
 });
